@@ -166,11 +166,12 @@ if (need) fetch("data/photos.json").then(r => r.json()).then(D => {
   /* Pages par projets : Modèle et Tournages (titre, année, crédit, texte, vidéo, avant/après, photos) */
   $$("[data-projets]").forEach(m => {
     const cat = m.dataset.projets, list = D[cat === "tournage" ? "tournage_projets" : cat] || [];
-    m.innerHTML = list.map((p, k) => {
+    const ouv = cat === "tournage" && D.tournage_ouverture;
+    m.innerHTML = (ouv ? `<div class="banner ouverture"><video src="${esc(ouv.src)}"${ouv.affiche ? ` poster="${esc(ouv.affiche)}"` : ""} autoplay muted loop playsinline preload="auto"></video></div>` : "") + list.map((p, k) => {
       const ba = p.items.filter(x => x.type === "avantapres"), ph = p.items.filter(x => x.type === "photo"), vi = p.items.filter(x => x.type === "video");
       const sq = p.mosaique ? " mosaic" : ph.length === 1 && cat !== "tournage" ? " one" : ph.length > 6 && cat !== "tournage" ? " sq" : "";
       const kind = cat === "tournage" ? " wide full" : (p.mosaique || ph.length === 1 ? "" : " full");
-      const credit = p.credit ? (p.lien ? `<a class="credit" href="${esc(p.lien)}" target="_blank" rel="noopener">${esc(p.credit)} ↗</a>` : `<span class="credit">${esc(p.credit)}</span>`) : "";
+      const credit = (p.credits || []).map(c => c.lien ? `<a class="credit" href="${esc(c.lien)}" target="_blank" rel="noopener">${esc(c.texte)} ↗</a>` : `<span class="credit">${esc(c.texte)}</span>`).join('<span class="sep"> · </span>');
       return `<section class="proj"><div class="head"><h2>${esc(p.titre)}</h2><span class="meta">${esc((p.date || "").slice(0, 4))}</span></div>
       ${credit ? `<p class="by">${credit}</p>` : ""}${p.texte ? `<blockquote class="quote">${esc(p.texte)}</blockquote>` : ""}
       ${vi.map(v => `<div class="banner"><video src="${esc(v.src)}"${v.affiche ? ` poster="${esc(v.affiche)}"` : ""} autoplay muted loop playsinline preload="auto"></video></div>`).join("")}

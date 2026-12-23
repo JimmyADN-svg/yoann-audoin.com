@@ -6,6 +6,8 @@ Règles de rangement (voir LISEZMOI.md) :
 - photos/tournage/<AAAA-MM>_<film>/ : un dossier par film (même principe que modèle ; une vidéo .mp4
   dans le dossier s'affiche en bandeau, _affiche.jpg = son image d'attente). Une photo posée
   directement dans photos/tournage/ va dans « Autres tournages », en bas de page.
+  photos/tournage/_ouverture.mp4 (+ _ouverture.jpg) : vidéo en boucle tout en haut de la page.
+- _credit.txt : une ligne par personne, « Réalisé par X | lien Instagram » (le lien est facultatif).
 - photos/modele/<AAAA-MM>_<projet>/ : un dossier par projet,
   avec _titre.txt (titre affiché) et _texte.txt (phrase sous le titre), facultatifs.
   Deux fichiers « xxx-avant » et « xxx-apres » deviennent un curseur avant/après.
@@ -135,8 +137,27 @@ def main():
                         "date": "", "mosaique": 0, "items": [{"type": "photo", **render(os.path.join(md, f), f"{cat}/{f}")} for f in loose]})
         return out
 
+    # crédits : une ligne par personne, « Texte | lien » (le lien est facultatif)
+    def credits(p):
+        lines = [l.strip() for l in p["credit"].splitlines() if l.strip()]
+        out = []
+        for i, l in enumerate(lines):
+            t, _, u = l.partition("|")
+            out.append({"texte": t.strip(), "lien": u.strip() or (p["lien"] if len(lines) == 1 else "")})
+        p["credits"] = out
+        return p
+
     data["modele"] = projets("modele")
     data["tournage_projets"] = projets("tournage")
+    for p in data["modele"] + data["tournage_projets"]:
+        credits(p)
+    td = os.path.join(P, "tournage")
+    if os.path.exists(os.path.join(td, "_ouverture.mp4")):
+        os.makedirs(os.path.join(OUT, "photos", "tournage"), exist_ok=True)
+        shutil.copy2(os.path.join(td, "_ouverture.mp4"), os.path.join(OUT, "photos", "tournage", "ouverture.mp4"))
+        data["tournage_ouverture"] = {"src": "photos/tournage/ouverture.mp4"}
+        if os.path.exists(os.path.join(td, "_ouverture.jpg")):
+            data["tournage_ouverture"]["affiche"] = render(os.path.join(td, "_ouverture.jpg"), "tournage/ouverture.jpg")["src"]
     data["tournage"] = [{k: v for k, v in it.items() if k != "type"} for p in data["tournage_projets"] for it in p["items"] if it["type"] == "photo"]
 
     os.makedirs(os.path.join(OUT, "data"), exist_ok=True)

@@ -171,3 +171,4 @@ section.s{padding:var(--gap) 0 0}
 .grid.apres-ba{margin-top:10px}
 @media (max-width:599px){.bas{gap:6px}.grid.apres-ba{margin-top:6px}}
 @media (min-width:900px){.pres p{font-size:17px}}
+.proj .by .sep{color:var(--dim)}

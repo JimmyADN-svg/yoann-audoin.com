@@ -89,23 +89,33 @@ if (hero) {
 }
 
 /* « ACTEUR · ACTEUR DE MOUVEMENT · PARIS » exactement de la largeur de « YOANN AUDOIN » (du Y au N) */
+/* Mesure faite sur une copie invisible, hors de la page : la page ne bouge jamais pendant le calcul
+   (avant, le sous-titre passait un instant à 100 px, ce qui faisait sauter le défilement sur téléphone). */
+let fitW = 0;
 const fit = () => {
   const n = $(".name"), s = $(".sub");
   if (!n || !s) return;
   const ink = el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
-  s.style.fontSize = "100px"; s.style.marginRight = "0";
-  const ls = parseFloat(getComputedStyle(s).letterSpacing) || 0;  /* espace ajouté après la dernière lettre */
-  const k = (ink(s) - ls) / 100;
-  const fs = ink(n) / k;
+  const w = ink(n);
+  if (!w || Math.abs(w - fitW) < 0.5) return;  /* rien à refaire si la largeur du nom n'a pas changé */
+  fitW = w;
+  const c = s.cloneNode(true);
+  c.style.cssText = "position:absolute;left:-10000px;top:0;visibility:hidden;white-space:nowrap;font-size:100px;margin:0";
+  s.parentNode.appendChild(c);
+  const ls = parseFloat(getComputedStyle(c).letterSpacing) || 0;  /* espace ajouté après la dernière lettre */
+  const k = (ink(c) - ls) / 100;
+  c.remove();
+  const fs = w / k;
   s.style.fontSize = fs.toFixed(3) + "px";
   s.style.marginRight = (-ls * fs / 100).toFixed(2) + "px";
 };
+const refit = () => { fitW = 0; fit(); };
 if ($(".name")) {
   fit();
-  document.fonts?.load?.('400 1em "Bebas Neue"').then(fit).catch(() => {});
-  document.fonts?.load?.('600 1em Inter').then(fit).catch(() => {});
-  document.fonts?.ready.then(fit);
-  addEventListener("load", fit); addEventListener("resize", fit);
+  document.fonts?.load?.('400 1em "Bebas Neue"').then(refit).catch(() => {});
+  document.fonts?.load?.('600 1em Inter').then(refit).catch(() => {});
+  document.fonts?.ready.then(refit);
+  addEventListener("load", refit); addEventListener("resize", fit);
   new ResizeObserver(fit).observe($(".name"));
 }
 
@@ -145,7 +155,7 @@ lb.addEventListener("touchend", e => { if (sx === null) return; const dx = e.cha
 
 /* Grilles de photos */
 const grid = (el, items, all = items) => {
-  el.innerHTML = items.map((p, i) => `<button aria-label="Agrandir la photo ${i + 1}"><img loading="lazy" alt="" src="${esc(p.thumb)}"></button>`).join("");
+  el.innerHTML = items.map((p, i) => `<button aria-label="Agrandir la photo ${i + 1}"><img loading="lazy" alt="" src="${esc(p.thumb)}"${p.pos ? ` style="object-position:${esc(p.pos)}"` : ""}></button>`).join("");
   $$("img", el).forEach(img => { const on = () => img.classList.add("on"); img.complete ? on() : img.addEventListener("load", on); });
   $$("button", el).forEach((b, i) => b.addEventListener("click", () => open(all, all.indexOf(items[i]))));
 };

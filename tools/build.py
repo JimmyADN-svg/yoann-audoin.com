@@ -7,6 +7,7 @@ Règles de rangement (voir LISEZMOI.md) :
   dans le dossier s'affiche en bandeau, _affiche.jpg = son image d'attente). Une photo posée
   directement dans photos/tournage/ va dans « Autres tournages », en bas de page.
   photos/tournage/_ouverture.mp4 (+ _ouverture.jpg) : vidéo en boucle tout en haut de la page.
+- _cadrage.txt : recadrage des vignettes, une ligne par photo, « nom.jpg 50% 20% » (le 2e % = hauteur : 0% haut, 100% bas).
 - _credit.txt : une ligne par personne, « Réalisé par X | lien Instagram » (le lien est facultatif).
 - photos/modele/<AAAA-MM>_<projet>/ : un dossier par projet,
   avec _titre.txt (titre affiché) et _texte.txt (phrase sous le titre), facultatifs.
@@ -114,6 +115,7 @@ def main():
                 if os.path.exists(os.path.join(pd, "_affiche.jpg")):
                     vid["affiche"] = render(os.path.join(pd, "_affiche.jpg"), f"{cat}/{proj}/affiche.jpg")["src"]
                 items.append(vid)
+            cadrage = dict(l.strip().split(" ", 1) for l in read(os.path.join(pd, "_cadrage.txt")).splitlines() if " " in l.strip())
             ordre = [l.strip() for l in read(os.path.join(pd, "_ordre.txt")).splitlines() if l.strip()]
             fichiers = [f for f in ordre if f in files_in(pd)] if ordre else sorted(files_in(pd))
             for f in fichiers:
@@ -126,7 +128,10 @@ def main():
                                       "avant": render(os.path.join(pd, p["avant"]), f"{cat}/{proj}/{p['avant']}"),
                                       "apres": render(os.path.join(pd, p["apres"]), f"{cat}/{proj}/{p['apres']}")})
                 else:
-                    items.append({"type": "photo", **render(os.path.join(pd, f), f"{cat}/{proj}/{f}")})
+                    it = {"type": "photo", **render(os.path.join(pd, f), f"{cat}/{proj}/{f}")}
+                    if f in cadrage:
+                        it["pos"] = cadrage[f]
+                    items.append(it)
             out.append({"titre": titre, "texte": read(os.path.join(pd, "_texte.txt")),
                         "credit": read(os.path.join(pd, "_credit.txt")), "lien": read(os.path.join(pd, "_lien.txt")),
                         "date": date_of(proj), "mosaique": int(read(os.path.join(pd, "_mosaique.txt")) or 0), "items": items})

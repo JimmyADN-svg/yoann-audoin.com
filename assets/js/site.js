@@ -4,6 +4,7 @@ const SITE = {
   showreel: "ZROdQUvRqIo",
   imdb: "https://www.imdb.com/name/nm7848372/",
   instagram: "https://www.instagram.com/yoann_audoin/",
+  youtube: "https://www.youtube.com/@yoannaudoin7303",
   dm: "https://ig.me/m/yoann_audoin",
   mail: "audoin.yoann@gmail.com",
   cv: "",       // CV : déposer le PDF dans docs/ puis mettre ici son chemin, ex. "docs/CV-Yoann-Audoin-2026.pdf" (vide = bouton masqué)
@@ -43,7 +44,7 @@ if (foot) {
     <h2>Contact</h2>
     <a class="mail" href="mailto:${SITE.mail}">${SITE.mail}</a>
     <a class="dm" href="${SITE.dm}" target="_blank" rel="noopener">M’écrire sur Instagram →</a></div>
-    <div class="links"><a href="${SITE.instagram}" target="_blank" rel="noopener">INSTAGRAM</a><a href="${SITE.imdb}" target="_blank" rel="noopener">IMDb</a>${SITE.cv ? `<a href="${SITE.cv}" target="_blank" rel="noopener">C.V.</a>` : ""}${SITE.sedcard ? `<a href="${SITE.sedcard}" target="_blank" rel="noopener">SEDCARD</a>` : ""}</div></div>
+    <div class="links"><a href="${SITE.instagram}" target="_blank" rel="noopener">INSTAGRAM</a><a href="${SITE.youtube}" target="_blank" rel="noopener">YOUTUBE</a><a href="${SITE.imdb}" target="_blank" rel="noopener">IMDb</a>${SITE.cv ? `<a href="${SITE.cv}" target="_blank" rel="noopener">C.V. ↓</a>` : ""}${SITE.sedcard ? `<a href="${SITE.sedcard}" target="_blank" rel="noopener">SEDCARD ↓</a>` : ""}</div></div>
     <div class="foot">© ${new Date().getFullYear()} Yoann Audoin · Paris</div></div>`;
 }
 
@@ -170,8 +171,8 @@ if (need) fetch("data/photos.json").then(r => r.json()).then(D => {
       const credit = p.credit ? (p.lien ? `<a class="credit" href="${esc(p.lien)}" target="_blank" rel="noopener">${esc(p.credit)} ↗</a>` : `<span class="credit">${esc(p.credit)}</span>`) : "";
       return `<section class="proj"><div class="head"><h2>${esc(p.titre)}</h2><span class="meta">${esc(p.date.slice(0, 4))}</span></div>
       ${credit ? `<p class="by">${credit}</p>` : ""}${p.texte ? `<blockquote class="quote">${esc(p.texte)}</blockquote>` : ""}
-      ${ba.length ? `<div class="bas">${ba.map(baHTML).join("")}</div>` : ""}
-      ${ph.length ? `<div class="grid${p.mosaique || ph.length === 1 ? "" : " full"}${sq}" data-k="${k}"${p.mosaique ? ` style="--cols:${p.mosaique}"` : ""}${ba.length ? ' style="margin-top:14px"' : ""}></div>` : ""}</section>`;
+      ${ba.length ? `<div class="bas" style="--n:${Math.min(ba.length, 3)}">${ba.map(baHTML).join("")}</div>` : ""}
+      ${ph.length ? `<div class="grid${p.mosaique || ph.length === 1 ? "" : " full"}${sq}${ba.length ? " apres-ba" : ""}" data-k="${k}"${p.mosaique ? ` style="--cols:${p.mosaique}"` : ""}></div>` : ""}</section>`;
     }).join("");
     D.modele.forEach((p, k) => {
       const g = $(`[data-k="${k}"]`, m); if (!g) return;

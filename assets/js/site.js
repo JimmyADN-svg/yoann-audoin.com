@@ -156,29 +156,32 @@ const baHTML = p => `<div class="ba"><img src="${esc(p.apres.src)}" alt="Après"
   <input type="range" min="0" max="100" value="50" aria-label="Comparer avant et après"></div>`;
 const baWire = root => $$(".ba input", root).forEach(r => r.addEventListener("input", () => r.parentNode.style.setProperty("--pos", r.value + "%")));
 
-const need = $$("[data-photos]").length || $("#modele");
+const need = $$("[data-photos]").length || $$("[data-projets]").length;
 if (need) fetch("data/photos.json").then(r => r.json()).then(D => {
   $$("[data-photos]").forEach(el => {
     const max = +el.dataset.max || Infinity;
     const all = D[el.dataset.photos] || [];
     grid(el, all.slice(0, max), all);
   });
-  const m = $("#modele");
-  if (m) {
-    m.innerHTML = D.modele.map((p, k) => {
-      const ba = p.items.filter(x => x.type === "avantapres"), ph = p.items.filter(x => x.type === "photo");
-      const sq = p.mosaique ? " mosaic" : ph.length === 1 ? " one" : ph.length > 6 ? " sq" : "";
+  /* Pages par projets : Modèle et Tournages (titre, année, crédit, texte, vidéo, avant/après, photos) */
+  $$("[data-projets]").forEach(m => {
+    const cat = m.dataset.projets, list = D[cat === "tournage" ? "tournage_projets" : cat] || [];
+    m.innerHTML = list.map((p, k) => {
+      const ba = p.items.filter(x => x.type === "avantapres"), ph = p.items.filter(x => x.type === "photo"), vi = p.items.filter(x => x.type === "video");
+      const sq = p.mosaique ? " mosaic" : ph.length === 1 && cat !== "tournage" ? " one" : ph.length > 6 && cat !== "tournage" ? " sq" : "";
+      const kind = cat === "tournage" ? " wide full" : (p.mosaique || ph.length === 1 ? "" : " full");
       const credit = p.credit ? (p.lien ? `<a class="credit" href="${esc(p.lien)}" target="_blank" rel="noopener">${esc(p.credit)} ↗</a>` : `<span class="credit">${esc(p.credit)}</span>`) : "";
-      return `<section class="proj"><div class="head"><h2>${esc(p.titre)}</h2><span class="meta">${esc(p.date.slice(0, 4))}</span></div>
+      return `<section class="proj"><div class="head"><h2>${esc(p.titre)}</h2><span class="meta">${esc((p.date || "").slice(0, 4))}</span></div>
       ${credit ? `<p class="by">${credit}</p>` : ""}${p.texte ? `<blockquote class="quote">${esc(p.texte)}</blockquote>` : ""}
+      ${vi.map(v => `<div class="banner"><video src="${esc(v.src)}"${v.affiche ? ` poster="${esc(v.affiche)}"` : ""} autoplay muted loop playsinline preload="auto"></video></div>`).join("")}
       ${ba.length ? `<div class="bas" style="--n:${Math.min(ba.length, 3)}">${ba.map(baHTML).join("")}</div>` : ""}
-      ${ph.length ? `<div class="grid${p.mosaique || ph.length === 1 ? "" : " full"}${sq}${ba.length ? " apres-ba" : ""}" data-k="${k}"${p.mosaique ? ` style="--cols:${p.mosaique}"` : ""}></div>` : ""}</section>`;
+      ${ph.length ? `<div class="grid${kind}${sq}${ba.length ? " apres-ba" : ""}" data-k="${k}"${p.mosaique ? ` style="--cols:${p.mosaique}"` : ""}></div>` : ""}</section>`;
     }).join("");
-    D.modele.forEach((p, k) => {
+    list.forEach((p, k) => {
       const g = $(`[data-k="${k}"]`, m); if (!g) return;
       const ph = p.items.filter(x => x.type === "photo");
       grid(g, ph);
-      if (ph.length > 8 && !p.mosaique) {
+      if (ph.length > 8 && !p.mosaique && cat !== "tournage") {
         $$("button", g).forEach((b, i) => { if (i >= 8) b.hidden = true; });
         const more = document.createElement("button");
         more.className = "more"; more.style.cssText = "background:none;border:0;padding:0;cursor:pointer;font-family:inherit";
@@ -188,7 +191,7 @@ if (need) fetch("data/photos.json").then(r => r.json()).then(D => {
       }
     });
     baWire(m);
-  }
+  });
 }).catch(() => $$("[data-photos]").forEach(el => { el.outerHTML = `<p class="note">Les photos n’ont pas pu se charger.</p>`; }));
 
 /* Vidéos (YouTube ou Vimeo, avec un point de départ facultatif « debut » en secondes) */

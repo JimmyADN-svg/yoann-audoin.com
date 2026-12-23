@@ -2,7 +2,10 @@
 et les vignettes des photos, et écrit data/photos.json.
 
 Règles de rangement (voir LISEZMOI.md) :
-- photos/comedien/ et photos/tournage/ : une photo = un fichier.
+- photos/comedien/ : une photo = un fichier.
+- photos/tournage/<AAAA-MM>_<film>/ : un dossier par film (même principe que modèle ; une vidéo .mp4
+  dans le dossier s'affiche en bandeau, _affiche.jpg = son image d'attente). Une photo posée
+  directement dans photos/tournage/ va dans « Autres tournages », en bas de page.
 - photos/modele/<AAAA-MM>_<projet>/ : un dossier par projet,
   avec _titre.txt (titre affiché) et _texte.txt (phrase sous le titre), facultatifs.
   Deux fichiers « xxx-avant » et « xxx-apres » deviennent un curseur avant/après.
@@ -59,7 +62,11 @@ def render(src, rel):
 
 
 def files_in(d):
-    return [f for f in os.listdir(d) if f.lower().endswith(IMG) and not f.startswith(".")]
+    return [f for f in os.listdir(d) if f.lower().endswith(IMG) and not f.startswith((".", "_"))]
+
+
+def videos_in(d):
+    return [f for f in os.listdir(d) if f.lower().endswith(".mp4") and not f.startswith((".", "_"))]
 
 
 def read(path):
@@ -81,20 +88,30 @@ def main():
         (shutil.copytree if os.path.isdir(s) else shutil.copy2)(s, d)
 
     P = os.path.join(ROOT, "photos")
-    data = {"comedien": [], "tournage": [], "modele": []}
-    for cat in ("comedien", "tournage"):
-        d = os.path.join(P, cat)
-        if os.path.isdir(d):
-            data[cat] = [render(os.path.join(d, f), f"{cat}/{f}") for f in order(files_in(d))]
+    data = {"comedien": [], "tournage": [], "modele": [], "tournage_projets": []}
+    d = os.path.join(P, "comedien")
+    if os.path.isdir(d):
+        data["comedien"] = [render(os.path.join(d, f), f"comedien/{f}") for f in order(files_in(d))]
 
-    md = os.path.join(P, "modele")
-    if os.path.isdir(md):
+    def projets(cat):
+        md = os.path.join(P, cat)
+        if not os.path.isdir(md):
+            return []
+        out = []
         projs = [p for p in os.listdir(md) if os.path.isdir(os.path.join(md, p))]
         listed = [l.strip() for l in read(os.path.join(md, "_ordre.txt")).splitlines() if l.strip() in projs]
         for proj in order([p for p in projs if p not in listed]) + listed:
             pd = os.path.join(md, proj)
             titre = read(os.path.join(pd, "_titre.txt")) or re.sub(r"^\d{4}-\d{2}_?", "", proj).replace("-", " ").strip().capitalize()
             items, pairs = [], {}
+            for v in sorted(videos_in(pd)):
+                rel = "/".join(slug(x) for x in f"{cat}/{proj}/{os.path.splitext(v)[0]}".split("/")) + ".mp4"
+                os.makedirs(os.path.dirname(os.path.join(OUT, "photos", rel)), exist_ok=True)
+                shutil.copy2(os.path.join(pd, v), os.path.join(OUT, "photos", rel))
+                vid = {"type": "video", "src": "photos/" + rel}
+                if os.path.exists(os.path.join(pd, "_affiche.jpg")):
+                    vid["affiche"] = render(os.path.join(pd, "_affiche.jpg"), f"{cat}/{proj}/affiche.jpg")["src"]
+                items.append(vid)
             ordre = [l.strip() for l in read(os.path.join(pd, "_ordre.txt")).splitlines() if l.strip()]
             fichiers = [f for f in ordre if f in files_in(pd)] if ordre else sorted(files_in(pd))
             for f in fichiers:
@@ -104,13 +121,23 @@ def main():
                     if len(pairs[m.group(1)]) == 2:
                         p = pairs[m.group(1)]
                         items.append({"type": "avantapres",
-                                      "avant": render(os.path.join(pd, p["avant"]), f"modele/{proj}/{p['avant']}"),
-                                      "apres": render(os.path.join(pd, p["apres"]), f"modele/{proj}/{p['apres']}")})
+                                      "avant": render(os.path.join(pd, p["avant"]), f"{cat}/{proj}/{p['avant']}"),
+                                      "apres": render(os.path.join(pd, p["apres"]), f"{cat}/{proj}/{p['apres']}")})
                 else:
-                    items.append({"type": "photo", **render(os.path.join(pd, f), f"modele/{proj}/{f}")})
-            data["modele"].append({"titre": titre, "texte": read(os.path.join(pd, "_texte.txt")),
-                                   "credit": read(os.path.join(pd, "_credit.txt")), "lien": read(os.path.join(pd, "_lien.txt")),
-                                   "date": date_of(proj), "mosaique": int(read(os.path.join(pd, "_mosaique.txt")) or 0), "items": items})
+                    items.append({"type": "photo", **render(os.path.join(pd, f), f"{cat}/{proj}/{f}")})
+            out.append({"titre": titre, "texte": read(os.path.join(pd, "_texte.txt")),
+                        "credit": read(os.path.join(pd, "_credit.txt")), "lien": read(os.path.join(pd, "_lien.txt")),
+                        "date": date_of(proj), "mosaique": int(read(os.path.join(pd, "_mosaique.txt")) or 0), "items": items})
+        # photos posées directement dans le dossier (sans sous-dossier) : rubrique « Autres »
+        loose = order(files_in(md))
+        if loose:
+            out.append({"titre": "Autres tournages" if cat == "tournage" else "Autres", "texte": "", "credit": "", "lien": "",
+                        "date": "", "mosaique": 0, "items": [{"type": "photo", **render(os.path.join(md, f), f"{cat}/{f}")} for f in loose]})
+        return out
+
+    data["modele"] = projets("modele")
+    data["tournage_projets"] = projets("tournage")
+    data["tournage"] = [{k: v for k, v in it.items() if k != "type"} for p in data["tournage_projets"] for it in p["items"] if it["type"] == "photo"]
 
     os.makedirs(os.path.join(OUT, "data"), exist_ok=True)
     with open(os.path.join(OUT, "data", "photos.json"), "w", encoding="utf-8") as f:

@@ -108,6 +108,7 @@ section.s{padding:var(--gap) 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
 .chips button{background:none;border:1px solid var(--line);color:var(--mute);padding:10px 16px;min-height:44px;font:600 var(--fl) Inter,sans-serif;letter-spacing:var(--ls);cursor:pointer}
 .chips button[aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
+@media (max-width:599px){.chips::after{content:"";flex-basis:100%;order:1}.chips button:not(:first-child){order:2}} /* téléphone : 1re catégorie seule, les 2 autres dessous */
 .vids{display:grid;gap:22px 16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .vid{all:unset;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start}
 .vid[hidden]{display:none}

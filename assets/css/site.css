@@ -101,7 +101,7 @@ section.s{padding:var(--gap) 0 0}
 .ig a::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,0);transition:background .3s}.ig a:hover::after{background:rgba(0,0,0,.25)}
 .ig .st{position:absolute;left:10px;right:10px;bottom:9px;display:flex;gap:12px;font:600 var(--fl) Inter,system-ui,sans-serif;letter-spacing:.5px;color:#F2EEE8;z-index:1}
 .ig .st span{display:flex;align-items:center;gap:5px;white-space:nowrap}.ig .st svg{width:1.05em;height:1.05em;fill:currentColor}
-@media (max-width:699px){.ig{grid-template-columns:repeat(3,minmax(0,1fr))}.ig a:nth-child(n+4){display:none}.ig .st{left:7px;bottom:6px;gap:8px}}
+@media (max-width:699px){.ig{grid-template-columns:repeat(3,minmax(0,1fr))}.ig .st{left:7px;bottom:6px;gap:8px}}
 .note{font-size:var(--fs);color:var(--dim);margin:12px 0 0}
 
 /* Vidéos */

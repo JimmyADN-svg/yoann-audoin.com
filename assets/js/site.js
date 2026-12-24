@@ -33,6 +33,12 @@ if (top) {
   const b = $(".burger", top);
   b.addEventListener("click", () => { const o = top.classList.toggle("open"); b.setAttribute("aria-expanded", o); });
   $$(".nav a", top).forEach(a => a.addEventListener("click", () => { top.classList.remove("open"); b.setAttribute("aria-expanded", false); }));
+  /* menu mobile : se ferme au toucher / clic en dehors, ou dès qu'on fait défiler */
+  const fermer = () => { if (top.classList.contains("open")) { top.classList.remove("open"); b.setAttribute("aria-expanded", false); } };
+  document.addEventListener("click", e => { if (!top.contains(e.target)) fermer(); });
+  document.addEventListener("touchstart", e => { if (!top.contains(e.target)) fermer(); }, { passive: true });
+  let y0 = 0; b.addEventListener("click", () => { y0 = scrollY; });
+  addEventListener("scroll", () => { if (Math.abs(scrollY - y0) > 10) fermer(); }, { passive: true });
   const solid = () => top.classList.toggle("solid", scrollY > 40 || !onHome);
   addEventListener("scroll", solid, {passive: true}); solid();
 }

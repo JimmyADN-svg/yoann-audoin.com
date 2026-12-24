@@ -232,3 +232,17 @@ if (vRoot) fetch("data/videos.json").then(r => r.json()).then(V => {
   pick(0);
 });
 }
+
+/* ---------- Actu : flux Instagram (data/instagram.json, mis à jour chaque jour par GitHub) ---------- */
+const igRoot = document.querySelector(".ig");
+if (igRoot) fetch("data/instagram.json").then(r => r.ok ? r.json() : null).then(D => {
+  if (!D || !D.posts || !D.posts.length) return;
+  const nb = n => n >= 1e6 ? (Math.round(n / 1e5) / 10).toString().replace(".", ",") + " M"
+    : n >= 1e5 ? Math.round(n / 1e3) + " k"
+    : n >= 1e4 ? (Math.round(n / 100) / 10).toString().replace(".", ",") + " k"
+    : n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ");
+  const play = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
+  const heart = '<svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.1 5.3 3 1.7-1.9 3.2-3 5.3-3 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>';
+  igRoot.innerHTML = D.posts.slice(0, 6).map((p, i) => `<a href="${p.lien}" target="_blank" rel="noopener" style="background-image:url(${p.img})" aria-label="Publication Instagram ${i + 1}"><span class="st">${p.vues != null ? `<span>${play}${nb(p.vues)}</span>` : ""}${p.likes != null ? `<span>${heart}${nb(p.likes)}</span>` : ""}</span></a>`).join("");
+  igRoot.hidden = false;
+}).catch(() => {});

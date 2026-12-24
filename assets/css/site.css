@@ -95,8 +95,13 @@ section.s{padding:var(--gap) 0 0}
 .grid.sq button{aspect-ratio:1}
 @media (max-width:599px){.grid{gap:6px}.grid.full,.grid.wide{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ig{display:grid;gap:8px;grid-template-columns:repeat(6,minmax(0,1fr))}
-.ig div{aspect-ratio:1;background:var(--card);display:flex;align-items:flex-end;padding:10px;font-size:var(--fs);color:var(--dim)}
-@media (max-width:699px){.ig{grid-template-columns:repeat(3,minmax(0,1fr))}.ig div:nth-child(n+4){display:none}}
+.ig[hidden]{display:none}
+.ig a{display:block;aspect-ratio:3/4;background:var(--card) center/cover no-repeat;position:relative;overflow:hidden}
+.ig a::before{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.ig a::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,0);transition:background .3s}.ig a:hover::after{background:rgba(0,0,0,.25)}
+.ig .st{position:absolute;left:10px;right:10px;bottom:9px;display:flex;gap:12px;font:600 var(--fl) Inter,system-ui,sans-serif;letter-spacing:.5px;color:#F2EEE8;z-index:1}
+.ig .st span{display:flex;align-items:center;gap:5px;white-space:nowrap}.ig .st svg{width:1.05em;height:1.05em;fill:currentColor}
+@media (max-width:699px){.ig{grid-template-columns:repeat(3,minmax(0,1fr))}.ig a:nth-child(n+4){display:none}.ig .st{left:7px;bottom:6px;gap:8px}}
 .note{font-size:var(--fs);color:var(--dim);margin:12px 0 0}
 
 /* Vidéos */

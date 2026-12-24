@@ -89,6 +89,15 @@ def main():
             continue
         s, d = os.path.join(ROOT, name), os.path.join(OUT, name)
         (shutil.copytree if os.path.isdir(s) else shutil.copy2)(s, d)
+    # Anti-cache : chaque modif du CSS/JS change son adresse (?v=...), les téléphones prennent la nouvelle version tout de suite
+    import hashlib
+    for f in ("assets/css/site.css", "assets/js/site.js"):
+        h = hashlib.md5(open(os.path.join(OUT, f), "rb").read()).hexdigest()[:8]
+        for page in os.listdir(OUT):
+            if page.endswith(".html"):
+                fp = os.path.join(OUT, page)
+                t = open(fp, encoding="utf-8").read()
+                open(fp, "w", encoding="utf-8").write(t.replace(f'"{f}"', f'"{f}?v={h}"'))
 
     P = os.path.join(ROOT, "photos")
     data = {"comedien": [], "tournage": [], "modele": [], "tournage_projets": []}

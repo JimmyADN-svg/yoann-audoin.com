@@ -1,0 +1,48 @@
+{
+ "maj": "2026-12-23",
+ "source": "manuel",
+ "posts": [
+  {
+   "lien": "https://www.instagram.com/yoann_audoin/reel/DSA4hOXjYFz/",
+   "type": "video",
+   "img": "assets/img/ig/post1.jpg",
+   "vues": 1700000,
+   "likes": 67000
+  },
+  {
+   "lien": "https://www.instagram.com/yoann_audoin/reel/DH8eRiHNA0k/",
+   "type": "video",
+   "img": "assets/img/ig/post2.jpg",
+   "vues": 109000,
+   "likes": 2573
+  },
+  {
+   "lien": "https://www.instagram.com/yoann_audoin/reel/DSA101qDboB/",
+   "type": "video",
+   "img": "assets/img/ig/post3.jpg",
+   "vues": 4600000,
+   "likes": 168000
+  },
+  {
+   "lien": "https://www.instagram.com/yoann_audoin/reel/De8HbcQKE0p/",
+   "type": "video",
+   "img": "assets/img/ig/post4.jpg",
+   "vues": 3591,
+   "likes": 100
+  },
+  {
+   "lien": "https://www.instagram.com/yoann_audoin/reel/DeE-lKptLcM/",
+   "type": "video",
+   "img": "assets/img/ig/post5.jpg",
+   "vues": 4755,
+   "likes": 91
+  },
+  {
+   "lien": "https://www.instagram.com/godefroy_ryckewaert/reel/Dc5hS5uNWU8/",
+   "type": "video",
+   "img": "assets/img/ig/post6.jpg",
+   "vues": 19600,
+   "likes": 786
+  }
+ ]
+}

@@ -128,6 +128,9 @@ def main():
             print(f"API Instagram en erreur ({e}).")
     else:
         print("INSTAGRAM_TOKEN absent.")
+    if data is None and os.path.exists(os.path.join(OUT, "data", "instagram.json")):
+        print("Flux Instagram manuel (data/instagram.json du dépôt) conservé.")
+        return
     if data is None:
         data = live_fallback()
     if data:

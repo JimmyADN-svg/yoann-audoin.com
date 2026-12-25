@@ -23,7 +23,8 @@ OUT = os.path.join(ROOT, "_site")
 API = "https://graph.instagram.com"
 FB = "https://graph.facebook.com/v27.0"
 IG_ID = os.environ.get("INSTAGRAM_ID", "17841401306009816")  # compte @yoann_audoin (via la Page Facebook « Yoann Audoin »)
-EPINGLES = os.path.join(ROOT, "data", "instagram-epingles.txt")  # liens de posts à mettre en premier (un par ligne), facultatif
+EPINGLES = os.path.join(ROOT, "data", "instagram-epingles.txt")
+COLLABS = os.path.join(ROOT, "data", "instagram-collabs.txt")  # posts en collab publiés par un autre compte (lien complet), facultatif  # liens de posts à mettre en premier (un par ligne), facultatif
 LIVE = "https://yoann-audoin.com"
 N = 6
 
@@ -128,6 +129,26 @@ def main():
             for m in media[:15]:
                 print(f"  {code(m)}  {m.get('media_product_type')}  dans_la_grille={m.get('is_shared_to_feed')}")
             media = [m for m in media if not (m.get("media_product_type") == "REELS" and m.get("is_shared_to_feed") is False)]
+            # collabs : un post publié par un autre compte avec @yoann_audoin en collaborateur n'est pas dans « mes posts » de l'API ;
+            # on va le chercher chez l'autre compte (Business Discovery), puis on le range à sa date comme sur le profil
+            if os.path.exists(COLLABS):
+                for l in open(COLLABS, encoding="utf-8"):
+                    l = l.strip()
+                    if not l or l.startswith("#"):
+                        continue
+                    try:
+                        parts = l.rstrip("/").split("/")
+                        user, c = parts[-3], parts[-1]
+                        f = "media.limit(100){id,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count}"
+                        d = api(IG_ID, fields=f"business_discovery.username({user}){{{f}}}")
+                        found = [m for m in d["business_discovery"]["media"]["data"] if code(m) == c]
+                        if found:
+                            media.append(found[0]); print(f"  collab {user}/{c} ajoutée")
+                        else:
+                            print(f"  collab {user}/{c} introuvable dans les 100 derniers posts de {user}")
+                    except Exception as e:
+                        print(f"  collab {l} ignorée ({e})")
+                media.sort(key=lambda m: m.get("timestamp", ""), reverse=True)
             if pins:
                 top = [m for c in pins for m in media if code(m) == c]
                 media = top + [m for m in media if m not in top]

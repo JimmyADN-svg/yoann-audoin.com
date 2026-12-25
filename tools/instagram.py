@@ -111,7 +111,7 @@ def main():
     data = None
     if TOKEN:
         try:
-            fields = "id,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count"
+            fields = "id,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count,is_shared_to_feed"
             # posts épinglés (facultatif) : ceux listés dans data/instagram-epingles.txt passent devant
             pins = []
             if os.path.exists(EPINGLES):
@@ -124,6 +124,10 @@ def main():
                     break
                 page = get(page["paging"]["next"])
                 media += page.get("data", [])
+            # reels « d'essai » (montrés seulement aux non-abonnés, absents de la grille du profil) : on les écarte
+            for m in media[:15]:
+                print(f"  {code(m)}  {m.get('media_product_type')}  dans_la_grille={m.get('is_shared_to_feed')}")
+            media = [m for m in media if not (m.get("media_product_type") == "REELS" and m.get("is_shared_to_feed") is False)]
             if pins:
                 top = [m for c in pins for m in media if code(m) == c]
                 media = top + [m for m in media if m not in top]

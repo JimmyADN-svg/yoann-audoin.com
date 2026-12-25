@@ -21,6 +21,9 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "_site")
 API = "https://graph.instagram.com"
+FB = "https://graph.facebook.com/v27.0"
+IG_ID = os.environ.get("INSTAGRAM_ID", "17841401306009816")  # compte @yoann_audoin (via la Page Facebook « Yoann Audoin »)
+EPINGLES = os.path.join(ROOT, "data", "instagram-epingles.txt")  # liens de posts à mettre en premier (un par ligne), facultatif
 LIVE = "https://yoann-audoin.com"
 N = 6
 
@@ -34,7 +37,10 @@ def get(url, raw=False):
 
 def api(path, **q):
     q["access_token"] = TOKEN
-    return get(f"{API}/{path}?{urllib.parse.urlencode(q)}")
+    base = FB if TOKEN.startswith("EA") else API   # jeton Facebook (EA…) ou jeton Instagram (IG…)
+    if base == FB and path.startswith("me/"):
+        path = IG_ID + path[2:]
+    return get(f"{base}/{path}?{urllib.parse.urlencode(q)}")
 
 
 def views(mid):
@@ -106,7 +112,22 @@ def main():
     if TOKEN:
         try:
             fields = "id,media_type,media_product_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count"
-            media = api("me/media", fields=fields, limit=N).get("data", [])[:N]
+            # posts épinglés (facultatif) : ceux listés dans data/instagram-epingles.txt passent devant
+            pins = []
+            if os.path.exists(EPINGLES):
+                pins = [l.strip().rstrip("/").split("/")[-1] for l in open(EPINGLES, encoding="utf-8") if l.strip() and not l.startswith("#")]
+            code = lambda m: m.get("permalink", "").rstrip("/").split("/")[-1]
+            page = api("me/media", fields=fields, limit=50)
+            media = page.get("data", [])
+            for _ in range(20):   # on remonte l'historique tant qu'un post épinglé manque (1 000 posts max)
+                if not pins or all(any(code(m) == c for m in media) for c in pins) or not page.get("paging", {}).get("next"):
+                    break
+                page = get(page["paging"]["next"])
+                media += page.get("data", [])
+            if pins:
+                top = [m for c in pins for m in media if code(m) == c]
+                media = top + [m for m in media if m not in top]
+            media = media[:N]
             posts = []
             for i, m in enumerate(media, 1):
                 url = image(m)
@@ -123,7 +144,8 @@ def main():
                 })
             data = {"maj": __import__("datetime").date.today().isoformat(), "posts": posts}
             print(f"Flux Instagram à jour ({len(posts)} posts).")
-            refresh()
+            if not TOKEN.startswith("EA"):
+                refresh()   # le jeton de Page Facebook est permanent : rien à renouveler
         except Exception as e:
             print(f"API Instagram en erreur ({e}).")
     else:

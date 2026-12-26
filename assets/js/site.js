@@ -137,7 +137,7 @@ const show = () => {
     inn.innerHTML = `<iframe src="${esc(it.embed)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="${esc(it.title)}"></iframe>`;
     $(".c", lb).innerHTML = `${esc(it.title)} · <a href="${esc(it.url)}" target="_blank" rel="noopener">OUVRIR ${it.vimeo ? "SUR VIMEO" : "SUR YOUTUBE"} ↗</a>`;
   } else {
-    inn.innerHTML = `<img src="${esc(it.src)}" alt="">`;
+    inn.innerHTML = `<img src="${esc(it.src)}" alt="${esc(it.alt || "")}">`;
     $(".c", lb).textContent = `${idx + 1} / ${list.length}`;
   }
   $(".p", lb).hidden = $(".n", lb).hidden = list.length < 2;
@@ -161,13 +161,13 @@ lb.addEventListener("touchend", e => { if (sx === null) return; const dx = e.cha
 
 /* Grilles de photos */
 const grid = (el, items, all = items) => {
-  el.innerHTML = items.map((p, i) => `<button aria-label="Agrandir la photo ${i + 1}"><img loading="lazy" alt="" src="${esc(p.thumb)}"${p.pos ? ` style="object-position:${esc(p.pos)}"` : ""}></button>`).join("");
+  el.innerHTML = items.map((p, i) => `<button aria-label="Agrandir la photo ${i + 1}"><img loading="lazy" alt="${esc(p.alt || "")}" src="${esc(p.thumb)}"${p.pos ? ` style="object-position:${esc(p.pos)}"` : ""}></button>`).join("");
   $$("img", el).forEach(img => { const on = () => img.classList.add("on"); img.complete ? on() : img.addEventListener("load", on); });
   $$("button", el).forEach((b, i) => b.addEventListener("click", () => open(all, all.indexOf(items[i]))));
 };
 
 /* Curseur avant / après */
-const baHTML = p => `<div class="ba"><img src="${esc(p.apres.src)}" alt="Après" loading="lazy"><img class="av" src="${esc(p.avant.src)}" alt="Avant" loading="lazy">
+const baHTML = p => `<div class="ba"><img src="${esc(p.apres.src)}" alt="${esc(p.apres.alt || "Après")}" loading="lazy"><img class="av" src="${esc(p.avant.src)}" alt="${esc(p.avant.alt || "Avant")}" loading="lazy">
   <span class="lab l">AVANT</span><span class="lab r">APRÈS</span><span class="bar"></span><span class="knob">⇆</span>
   <input type="range" min="0" max="100" value="50" aria-label="Comparer avant et après"></div>`;
 const baWire = root => $$(".ba input", root).forEach(r => r.addEventListener("input", () => r.parentNode.style.setProperty("--pos", r.value + "%")));

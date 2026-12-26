@@ -46,9 +46,22 @@ def order(names):
     return sorted(sorted(names), key=date_of, reverse=True)
 
 
-def render(src, rel):
+def propre(stem, *retirer):
+    """Nom de fichier lisible : enlève les répétitions (yoann-audoin, date, nom du projet) du nom d'origine."""
+    t = slug(stem)
+    for r in ("yoann-audoin", "yoann-a", "yoann") + retirer:
+        if r:
+            t = re.sub(rf"(^|-){re.escape(r)}(?=-|$)", "", t)
+    t = re.sub(r"-+", "-", t).strip("-")
+    return re.sub(r"^\d{4}-\d{2}(-|$)", "", t)
+
+
+def render(src, rel, nom=None, alt=""):
+    """nom : nom du fichier en ligne (référencement), ex. « yoann-audoin-scar-03 » ; alt : description de la photo pour Google."""
     base = os.path.splitext(rel)[0]
     parts = [slug(p) for p in base.split("/")]
+    if nom:
+        parts[-1] = slug(nom)
     rel_out = "/".join(parts) + ".jpg"
     web, th = os.path.join(OUT, "photos", rel_out), os.path.join(OUT, "thumbs", rel_out)
     im = Image.open(src)
@@ -61,7 +74,10 @@ def render(src, rel):
         c.thumbnail((size, size), Image.LANCZOS)
         c.save(path, "JPEG", quality=q, progressive=True)
     w, h = im.size
-    return {"src": "photos/" + rel_out, "thumb": "thumbs/" + rel_out, "w": w, "h": h}
+    r = {"src": "photos/" + rel_out, "thumb": "thumbs/" + rel_out, "w": w, "h": h}
+    if alt:
+        r["alt"] = alt
+    return r
 
 
 def files_in(d):
@@ -103,7 +119,9 @@ def main():
     data = {"comedien": [], "tournage": [], "modele": [], "tournage_projets": []}
     d = os.path.join(P, "comedien")
     if os.path.isdir(d):
-        data["comedien"] = [render(os.path.join(d, f), f"comedien/{f}") for f in order(files_in(d))]
+        nomc = lambda f: "yoann-audoin-comedien-" + "-".join(re.match(r"(\d{4})[-_](\d+)", f).groups()) if re.match(r"\d{4}[-_]\d+", f) else "yoann-audoin-comedien-" + propre(os.path.splitext(f)[0])
+        data["comedien"] = [render(os.path.join(d, f), f"comedien/{f}", nomc(f), "Yoann Audoin, acteur – photo de comédien")
+                            for f in order(files_in(d))]
 
     def projets(cat):
         md = os.path.join(P, cat)
@@ -116,13 +134,19 @@ def main():
             pd = os.path.join(md, proj)
             titre = read(os.path.join(pd, "_titre.txt")) or re.sub(r"^\d{4}-\d{2}_?", "", proj).replace("-", " ").strip().capitalize()
             items, pairs = [], {}
+            base = f"yoann-audoin-{slug(titre)}"
+            de = "d’" if re.match(r"[AEIOUYÉÈÊaeiouyéèê«]", titre) and not titre.startswith("«") else "de "
+            alt = f"Yoann Audoin sur le tournage {de}{titre}" if cat == "tournage" else f"Yoann Audoin – {titre}, modèle photo"
+            pslug = re.sub(r"^\d{4}-\d{2}-?", "", slug(proj))
+            nomp = lambda f: f"{base}-" + (propre(os.path.splitext(f)[0], slug(proj), pslug, *[w for w in pslug.split("-") if len(w) > 2 and not w.isdigit()]) or "photo")
+            n = 0
             for v in sorted(videos_in(pd)):
                 rel = "/".join(slug(x) for x in f"{cat}/{proj}/{os.path.splitext(v)[0]}".split("/")) + ".mp4"
                 os.makedirs(os.path.dirname(os.path.join(OUT, "photos", rel)), exist_ok=True)
                 shutil.copy2(os.path.join(pd, v), os.path.join(OUT, "photos", rel))
                 vid = {"type": "video", "src": "photos/" + rel}
                 if os.path.exists(os.path.join(pd, "_affiche.jpg")):
-                    vid["affiche"] = render(os.path.join(pd, "_affiche.jpg"), f"{cat}/{proj}/affiche.jpg")["src"]
+                    vid["affiche"] = render(os.path.join(pd, "_affiche.jpg"), f"{cat}/{proj}/affiche.jpg", f"{base}-affiche")["src"]
                 items.append(vid)
             cadrage = dict(l.strip().split(" ", 1) for l in read(os.path.join(pd, "_cadrage.txt")).splitlines() if " " in l.strip())
             ordre = [l.strip() for l in read(os.path.join(pd, "_ordre.txt")).splitlines() if l.strip()]
@@ -133,11 +157,13 @@ def main():
                     pairs.setdefault(m.group(1), {})["avant" if m.group(2).lower() == "avant" else "apres"] = f
                     if len(pairs[m.group(1)]) == 2:
                         p = pairs[m.group(1)]
+                        n += 1
                         items.append({"type": "avantapres",
-                                      "avant": render(os.path.join(pd, p["avant"]), f"{cat}/{proj}/{p['avant']}"),
-                                      "apres": render(os.path.join(pd, p["apres"]), f"{cat}/{proj}/{p['apres']}")})
+                                      "avant": render(os.path.join(pd, p["avant"]), f"{cat}/{proj}/{p['avant']}", nomp(p['avant']), alt + " (avant)"),
+                                      "apres": render(os.path.join(pd, p["apres"]), f"{cat}/{proj}/{p['apres']}", nomp(p['apres']), alt + " (après)")})
                 else:
-                    it = {"type": "photo", **render(os.path.join(pd, f), f"{cat}/{proj}/{f}")}
+                    n += 1
+                    it = {"type": "photo", **render(os.path.join(pd, f), f"{cat}/{proj}/{f}", nomp(f), alt)}
                     if f in cadrage:
                         it["pos"] = cadrage[f]
                     items.append(it)
@@ -148,7 +174,8 @@ def main():
         loose = order(files_in(md))
         if loose:
             out.append({"titre": "Autres tournages" if cat == "tournage" else "Autres", "texte": "", "credit": "", "lien": "",
-                        "date": "", "mosaique": 0, "items": [{"type": "photo", **render(os.path.join(md, f), f"{cat}/{f}")} for f in loose]})
+                        "date": "", "mosaique": 0, "items": [{"type": "photo", **render(os.path.join(md, f), f"{cat}/{f}", f"yoann-audoin-{cat}-{propre(os.path.splitext(f)[0]) or 'photo'}",
+                                                                   "Yoann Audoin sur un tournage" if cat == "tournage" else "Yoann Audoin, modèle photo")} for i, f in enumerate(loose, 1)]})
         return out
 
     # crédits : une ligne par personne, « Texte | lien » (le lien est facultatif)
@@ -171,7 +198,7 @@ def main():
         shutil.copy2(os.path.join(td, "_ouverture.mp4"), os.path.join(OUT, "photos", "tournage", "ouverture.mp4"))
         data["tournage_ouverture"] = {"src": "photos/tournage/ouverture.mp4"}
         if os.path.exists(os.path.join(td, "_ouverture.jpg")):
-            data["tournage_ouverture"]["affiche"] = render(os.path.join(td, "_ouverture.jpg"), "tournage/ouverture.jpg")["src"]
+            data["tournage_ouverture"]["affiche"] = render(os.path.join(td, "_ouverture.jpg"), "tournage/ouverture.jpg", "yoann-audoin-tournage-ouverture")["src"]
     data["tournage"] = [{k: v for k, v in it.items() if k != "type"} for p in data["tournage_projets"] for it in p["items"] if it["type"] == "photo"]
 
     os.makedirs(os.path.join(OUT, "data"), exist_ok=True)

@@ -7,7 +7,7 @@ const SITE = {
   youtube: "https://www.youtube.com/@yoannaudoin7303",
   dm: "https://ig.me/m/yoann_audoin",
   mail: "audoin.yoann@gmail.com",
-  cv: "",       // CV : déposer le PDF dans docs/ puis mettre ici son chemin, ex. "docs/CV-Yoann-Audoin-2026.pdf" (vide = bouton masqué)
+  cv: "docs/CV-Yoann-Audoin-2027.pdf",   // CV (PDF dans docs/, vide = bouton masqué)
   sedcard: "docs/Sedcard-Yoann-Audoin-2026.pdf"   // Sedcard (PDF dans docs/, vide = bouton masqué)
 };
 const MENU = [

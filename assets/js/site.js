@@ -8,7 +8,7 @@ const SITE = {
   dm: "https://ig.me/m/yoann_audoin",
   mail: "audoin.yoann@gmail.com",
   cv: "",       // CV : déposer le PDF dans docs/ puis mettre ici son chemin, ex. "docs/CV-Yoann-Audoin-2026.pdf" (vide = bouton masqué)
-  sedcard: ""   // Sedcard : pareil, ex. "docs/Sedcard-Yoann-Audoin-2026.pdf"
+  sedcard: "docs/Sedcard-Yoann-Audoin-2026.pdf"   // Sedcard (PDF dans docs/, vide = bouton masqué)
 };
 const MENU = [
   ["ACTU", "index.html#actu"], ["COMÉDIEN", "comedien.html"], ["VIDÉOS", "videos.html"],
@@ -51,7 +51,7 @@ if (foot) {
     <a class="mail" href="mailto:${SITE.mail}">${SITE.mail}</a>
     <a class="dm" href="${SITE.dm}" target="_blank" rel="noopener">M’écrire sur Instagram →</a></div>
     <div class="links"><a href="${SITE.instagram}" target="_blank" rel="noopener">INSTAGRAM</a><a href="${SITE.youtube}" target="_blank" rel="noopener">YOUTUBE</a><a href="${SITE.imdb}" target="_blank" rel="noopener">IMDb</a>${SITE.cv ? `<a href="${SITE.cv}" target="_blank" rel="noopener">C.V. ↓</a>` : ""}${SITE.sedcard ? `<a href="${SITE.sedcard}" target="_blank" rel="noopener">SEDCARD ↓</a>` : ""}</div></div>
-    <div class="foot">© ${new Date().getFullYear()} Yoann Audoin · Paris</div></div>`;
+    <div class="foot">© ${new Date().getFullYear()} Yoann Audoin · Paris<span class="ml">Éditeur : Yoann Audoin · Hébergement : GitHub Inc., 88 Colin P. Kelly Jr. St, San Francisco, CA 94107, USA</span></div></div>`;
 }
 
 /* Boutons et liens qui dépendent de SITE */

@@ -178,7 +178,7 @@ const baHTML = p => `<div class="ba"><img src="${esc(p.apres.src)}" alt="${esc(p
 const baWire = root => $$(".ba input", root).forEach(r => r.addEventListener("input", () => r.parentNode.style.setProperty("--pos", r.value + "%")));
 
 const need = $$("[data-photos]").length || $$("[data-projets]").length;
-if (need) fetch("data/photos.json").then(r => r.json()).then(D => {
+if (need) fetch("data/photos.json", {cache: "no-cache"}).then(r => r.json()).then(D => {
   $$("[data-photos]").forEach(el => {
     const max = +el.dataset.max || Infinity;
     const all = D[el.dataset.photos] || [];
@@ -225,7 +225,7 @@ const vinfo = v => {
     ? {vimeo: true, thumb: v.vignette || "", embed: `https://player.vimeo.com/video/${id}?autoplay=1${t ? `#t=${t}s` : ""}`, url: `https://vimeo.com/${id}${t ? `#t=${t}s` : ""}`}
     : {thumb: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`, embed: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${t ? `&start=${t}` : ""}`, url: `https://www.youtube.com/watch?v=${id}${t ? `&t=${t}s` : ""}`};
 };
-if (vRoot) fetch("data/videos.json").then(r => r.json()).then(V => {
+if (vRoot) fetch("data/videos.json", {cache: "no-cache"}).then(r => r.json()).then(V => {
   const card = (v, big) => { const i = vinfo(v); return `<button class="vid${big ? " big" : ""}" data-id="${esc(v.id)}"><div class="th">${i.thumb ? `<img loading="lazy" alt="" src="${esc(i.thumb)}" onerror="this.remove()">` : ""}<span class="play"></span></div>
     <h3>${esc(v.titre)}</h3><p>${esc(v.annee || "")}</p></button>`; };
   const demos = V.filter(v => v.categorie === "Bandes démo"), rest = V.filter(v => v.categorie !== "Bandes démo");
@@ -247,7 +247,7 @@ if (vRoot) fetch("data/videos.json").then(r => r.json()).then(V => {
 
 /* ---------- Actu : flux Instagram (data/instagram.json, mis à jour chaque jour par GitHub) ---------- */
 const igRoot = document.querySelector(".ig");
-if (igRoot) fetch("data/instagram.json").then(r => r.ok ? r.json() : null).then(D => {
+if (igRoot) fetch("data/instagram.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).then(D => {
   if (!D || !D.posts || !D.posts.length) return;
   const nb = n => n >= 1e6 ? (Math.round(n / 1e5) / 10).toString().replace(".", ",") + " M"
     : n >= 1e5 ? Math.round(n / 1e3) + " k"

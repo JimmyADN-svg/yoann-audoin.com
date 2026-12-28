@@ -136,6 +136,9 @@ const show = () => {
   if (it.embed) {
     inn.innerHTML = `<iframe src="${esc(it.embed)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="${esc(it.title)}"></iframe>`;
     $(".c", lb).innerHTML = `${esc(it.title)} · <a href="${esc(it.url)}" target="_blank" rel="noopener">OUVRIR ${it.vimeo ? "SUR VIMEO" : "SUR YOUTUBE"} ↗</a>`;
+  } else if (it.type === "video") {
+    inn.innerHTML = `<video src="${esc(it.src)}" autoplay muted loop playsinline disablepictureinpicture></video>`;
+    $(".c", lb).textContent = `${idx + 1} / ${list.length}`;
   } else {
     inn.innerHTML = `<img src="${esc(it.src)}" alt="${esc(it.alt || "")}">`;
     $(".c", lb).textContent = `${idx + 1} / ${list.length}`;
@@ -161,7 +164,9 @@ lb.addEventListener("touchend", e => { if (sx === null) return; const dx = e.cha
 
 /* Grilles de photos */
 const grid = (el, items, all = items) => {
-  el.innerHTML = items.map((p, i) => `<button aria-label="Agrandir la photo ${i + 1}"><img loading="lazy" alt="${esc(p.alt || "")}" src="${esc(p.thumb)}"${p.pos ? ` style="object-position:${esc(p.pos)}"` : ""}></button>`).join("");
+  el.innerHTML = items.map((p, i) => p.type === "video"
+    ? `<button aria-label="Agrandir la vidéo"><video src="${esc(p.src)}"${p.affiche ? ` poster="${esc(p.affiche)}"` : ""} autoplay muted loop playsinline preload="metadata"></video></button>`
+    : `<button aria-label="Agrandir la photo ${i + 1}"><img loading="lazy" alt="${esc(p.alt || "")}" src="${esc(p.thumb)}"${p.pos ? ` style="object-position:${esc(p.pos)}"` : ""}></button>`).join("");
   $$("img", el).forEach(img => { const on = () => img.classList.add("on"); img.complete ? on() : img.addEventListener("load", on); });
   $$("button", el).forEach((b, i) => b.addEventListener("click", () => open(all, all.indexOf(items[i]))));
 };
@@ -184,20 +189,21 @@ if (need) fetch("data/photos.json").then(r => r.json()).then(D => {
     const cat = m.dataset.projets, list = D[cat === "tournage" ? "tournage_projets" : cat] || [];
     const ouv = cat === "tournage" && D.tournage_ouverture;
     m.innerHTML = (ouv ? `<div class="banner ouverture"><video src="${esc(ouv.src)}"${ouv.affiche ? ` poster="${esc(ouv.affiche)}"` : ""} autoplay muted loop playsinline preload="auto"></video></div>` : "") + list.map((p, k) => {
-      const ba = p.items.filter(x => x.type === "avantapres"), ph = p.items.filter(x => x.type === "photo"), vi = p.items.filter(x => x.type === "video");
-      const sq = p.mosaique ? " mosaic" : ph.length === 1 && cat !== "tournage" ? " one" : ph.length > 6 && cat !== "tournage" ? " sq" : "";
+      const ba = p.items.filter(x => x.type === "avantapres"), ph = p.items.filter(x => x.type === "photo"), vi0 = p.items.filter(x => x.type === "video");
+      const vi = cat === "tournage" ? vi0 : [], gr = cat === "tournage" ? ph : ph.concat(vi0);
+      const sq = (p.mosaique ? " mosaic" : gr.length === 1 && cat !== "tournage" ? " one" : gr.length > 6 && cat !== "tournage" ? " sq" : "") + (p.colonnes ? " cols" : "");
       const kind = cat === "tournage" ? " wide full" : (p.mosaique || ph.length === 1 ? "" : " full");
       const credit = (p.credits || []).map(c => c.lien ? `<a class="credit" href="${esc(c.lien)}" target="_blank" rel="noopener">${esc(c.texte)} ↗</a>` : `<span class="credit">${esc(c.texte)}</span>`).join('<span class="sep"> · </span>');
-      return `<section class="proj"><div class="head"><h2>${esc(p.titre)}</h2><span class="meta">${esc((p.date || "").slice(0, 4))}</span></div>
+      return `<section class="proj"><div class="head"><h2>${esc(p.titre)}</h2><span class="meta">${esc((p.date || "").startsWith("9999") ? "" : (p.date || "").slice(0, 4))}</span></div>
       ${credit ? `<p class="by">${credit}</p>` : ""}${p.texte ? `<blockquote class="quote">${esc(p.texte)}</blockquote>` : ""}
       ${vi.map(v => `<div class="banner"><video src="${esc(v.src)}"${v.affiche ? ` poster="${esc(v.affiche)}"` : ""} autoplay muted loop playsinline preload="auto"></video></div>`).join("")}
       ${ba.length ? `<div class="bas" style="--n:${Math.min(ba.length, 3)}">${ba.map(baHTML).join("")}</div>` : ""}
-      ${ph.length ? `<div class="grid${kind}${sq}${ba.length ? " apres-ba" : ""}" data-k="${k}"${p.mosaique ? ` style="--cols:${p.mosaique}"` : ""}></div>` : ""}</section>`;
+      ${gr.length ? `<div class="grid${kind}${sq}${ba.length ? " apres-ba" : ""}" data-k="${k}"${p.mosaique || p.colonnes ? ` style="--cols:${p.mosaique || p.colonnes}"` : ""}></div>` : ""}</section>`;
     }).join("");
     list.forEach((p, k) => {
       const g = $(`[data-k="${k}"]`, m); if (!g) return;
       const ph = p.items.filter(x => x.type === "photo");
-      grid(g, ph);
+      grid(g, cat === "tournage" ? ph : p.items.filter(x => x.type === "photo" || x.type === "video"));
       if (ph.length > 8 && !p.mosaique && cat !== "tournage") {
         $$("button", g).forEach((b, i) => { if (i >= 8) b.hidden = true; });
         const more = document.createElement("button");

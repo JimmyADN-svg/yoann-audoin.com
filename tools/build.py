@@ -147,6 +147,7 @@ def main():
                 vid = {"type": "video", "src": "photos/" + rel}
                 if os.path.exists(os.path.join(pd, "_affiche.jpg")):
                     vid["affiche"] = render(os.path.join(pd, "_affiche.jpg"), f"{cat}/{proj}/affiche.jpg", f"{base}-affiche")["src"]
+                vid["_f"] = v
                 items.append(vid)
             cadrage = dict(l.strip().split(" ", 1) for l in read(os.path.join(pd, "_cadrage.txt")).splitlines() if " " in l.strip())
             ordre = [l.strip() for l in read(os.path.join(pd, "_ordre.txt")).splitlines() if l.strip()]
@@ -167,9 +168,23 @@ def main():
                     if f in cadrage:
                         it["pos"] = cadrage[f]
                     items.append(it)
+            # une vidéo citée dans _ordre.txt prend sa place parmi les photos
+            if any(it.get("_f") in ordre for it in items):
+                vids = {it["_f"]: it for it in items if it.get("_f")}
+                reste = [it for it in items if not it.get("_f")]
+                items = []
+                for f in ordre:
+                    if f in vids:
+                        items.append(vids.pop(f))
+                    elif f in fichiers and reste:
+                        items.append(reste.pop(0))
+                items = list(vids.values()) + items + reste
+            for it in items:
+                it.pop("_f", None)
             out.append({"titre": titre, "texte": read(os.path.join(pd, "_texte.txt")),
                         "credit": read(os.path.join(pd, "_credit.txt")), "lien": read(os.path.join(pd, "_lien.txt")),
-                        "date": date_of(proj), "mosaique": int(read(os.path.join(pd, "_mosaique.txt")) or 0), "items": items})
+                        "date": date_of(proj), "mosaique": int(read(os.path.join(pd, "_mosaique.txt")) or 0),
+                        "colonnes": int(read(os.path.join(pd, "_colonnes.txt")) or 0), "items": items})
         # photos posées directement dans le dossier (sans sous-dossier) : rubrique « Autres »
         loose = order(files_in(md))
         if loose:

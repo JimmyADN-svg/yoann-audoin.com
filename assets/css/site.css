@@ -207,3 +207,10 @@ h1,h2,h3,.t,.logo,.sig,.name{text-transform:uppercase;font-weight:var(--tw)}
 .igi{height:1.05em;width:1.05em;vertical-align:-.17em;margin-left:.45em;flex:none}
 .credit .igi,.meta .igi{margin-left:.5em}
 main>*,#contact{overflow-x:clip}
+/* Téléphone : un crédit et son logo ne se séparent jamais ; s'il ne loge pas, il passe entier à la ligne (sans point au début) */
+@media (max-width:599px){
+ .proj .by{margin-left:-1.3em;clip-path:inset(0 0 0 1.3em)}
+ .proj .by .sep{display:none}
+ .proj .by .credit{display:inline-block;white-space:nowrap}
+ .proj .by .credit::before{content:"·";display:inline-block;width:1.3em;text-align:center;color:var(--dim);letter-spacing:0}
+}

@@ -50,7 +50,7 @@ if (foot) {
   foot.innerHTML = `<div class="wrap"><div class="contact"><div>
     <h2>Contact</h2>
     <a class="mail" href="mailto:${SITE.mail}">${SITE.mail}</a>
-    <a class="dm" href="${SITE.dm}" target="_blank" rel="noopener">M’écrire sur Instagram</a></div>
+    <a class="dm" href="${SITE.dm}" target="_blank" rel="noopener" aria-label="M’écrire en privé sur Instagram">M’écrire en privé${IGI}</a></div>
     <div class="links"><a class="l-ig" href="${SITE.instagram}" target="_blank" rel="noopener">INSTAGRAM</a><a class="l-yt" href="${SITE.youtube}" target="_blank" rel="noopener">YOUTUBE</a><a class="l-im" href="${SITE.imdb}" target="_blank" rel="noopener">IMDb</a>${SITE.cv ? `<a href="${SITE.cv}" target="_blank" rel="noopener">C.V.<span class="dl" aria-hidden="true">↓</span></a>` : ""}${SITE.sedcard ? `<a href="${SITE.sedcard}" target="_blank" rel="noopener">SEDCARD<span class="dl" aria-hidden="true">↓</span></a>` : ""}</div></div>
     <div class="foot">© ${new Date().getFullYear()} Yoann Audoin · Paris<span class="ml">Éditeur : Yoann Audoin · Hébergement : GitHub Inc., 88 Colin P. Kelly Jr. St, San Francisco, CA 94107, USA</span></div></div>`;
 }

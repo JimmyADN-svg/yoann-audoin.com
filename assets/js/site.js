@@ -10,6 +10,7 @@ const SITE = {
   cv: "docs/CV-Yoann-Audoin-2027.pdf",   // CV (PDF dans docs/, vide = bouton masqué)
   sedcard: "docs/Sedcard-Yoann-Audoin-2026.pdf"   // Sedcard (PDF dans docs/, vide = bouton masqué)
 };
+const IGI = '<svg class="igi" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.35" fill="currentColor"/></svg>';
 const MENU = [
   ["ACTU", "index.html#actu"], ["COMÉDIEN", "comedien.html"], ["VIDÉOS", "videos.html"],
   ["TOURNAGES", "tournage.html"], ["MODÈLE", "modele.html"], ["CONTACT", "#contact"]
@@ -49,8 +50,8 @@ if (foot) {
   foot.innerHTML = `<div class="wrap"><div class="contact"><div>
     <h2>Contact</h2>
     <a class="mail" href="mailto:${SITE.mail}">${SITE.mail}</a>
-    <a class="dm" href="${SITE.dm}" target="_blank" rel="noopener">M’écrire sur Instagram →</a></div>
-    <div class="links"><a href="${SITE.instagram}" target="_blank" rel="noopener">INSTAGRAM</a><a href="${SITE.youtube}" target="_blank" rel="noopener">YOUTUBE</a><a href="${SITE.imdb}" target="_blank" rel="noopener">IMDb</a>${SITE.cv ? `<a href="${SITE.cv}" target="_blank" rel="noopener">C.V. ↓</a>` : ""}${SITE.sedcard ? `<a href="${SITE.sedcard}" target="_blank" rel="noopener">SEDCARD ↓</a>` : ""}</div></div>
+    <a class="dm" href="${SITE.dm}" target="_blank" rel="noopener">M’écrire sur Instagram</a></div>
+    <div class="links"><a href="${SITE.instagram}" target="_blank" rel="noopener">INSTAGRAM</a><a href="${SITE.youtube}" target="_blank" rel="noopener">YOUTUBE</a><a href="${SITE.imdb}" target="_blank" rel="noopener">IMDb</a>${SITE.cv ? `<a href="${SITE.cv}" target="_blank" rel="noopener">C.V.</a>` : ""}${SITE.sedcard ? `<a href="${SITE.sedcard}" target="_blank" rel="noopener">SEDCARD</a>` : ""}</div></div>
     <div class="foot">© ${new Date().getFullYear()} Yoann Audoin · Paris<span class="ml">Éditeur : Yoann Audoin · Hébergement : GitHub Inc., 88 Colin P. Kelly Jr. St, San Francisco, CA 94107, USA</span></div></div>`;
 }
 
@@ -116,6 +117,7 @@ const fit = () => {
   s.style.marginRight = (-ls * fs / 100).toFixed(2) + "px";
 };
 const refit = () => { fitW = 0; fit(); };
+window.refitHero = refit;
 if ($(".name")) {
   fit();
   document.fonts?.load?.('400 1em "Bebas Neue"').then(refit).catch(() => {});
@@ -135,7 +137,7 @@ const show = () => {
   const it = list[idx], inn = $(".in", lb);
   if (it.embed) {
     inn.innerHTML = `<iframe src="${esc(it.embed)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen title="${esc(it.title)}"></iframe>`;
-    $(".c", lb).innerHTML = `${esc(it.title)} · <a href="${esc(it.url)}" target="_blank" rel="noopener">OUVRIR ${it.vimeo ? "SUR VIMEO" : "SUR YOUTUBE"} ↗</a>`;
+    $(".c", lb).innerHTML = `${esc(it.title)} · <a href="${esc(it.url)}" target="_blank" rel="noopener">OUVRIR ${it.vimeo ? "SUR VIMEO" : "SUR YOUTUBE"}</a>`;
   } else if (it.type === "video") {
     inn.innerHTML = `<video src="${esc(it.src)}" autoplay muted loop playsinline disablepictureinpicture></video>`;
     $(".c", lb).textContent = `${idx + 1} / ${list.length}`;
@@ -193,7 +195,7 @@ if (need) fetch("data/photos.json", {cache: "no-cache"}).then(r => r.json()).the
       const vi = cat === "tournage" ? vi0 : [], gr = cat === "tournage" ? ph : ph.concat(vi0);
       const sq = (p.mosaique ? " mosaic" : gr.length === 1 && cat !== "tournage" ? " one" : gr.length > 6 && cat !== "tournage" ? " sq" : "") + (p.colonnes ? " cols" : "");
       const kind = cat === "tournage" ? " wide full" : (p.mosaique || ph.length === 1 ? "" : " full");
-      const credit = (p.credits || []).map(c => c.lien ? `<a class="credit" href="${esc(c.lien)}" target="_blank" rel="noopener">${esc(c.texte)} ↗</a>` : `<span class="credit">${esc(c.texte)}</span>`).join('<span class="sep"> · </span>');
+      const credit = (p.credits || []).map(c => c.lien ? `<a class="credit" href="${esc(c.lien)}" target="_blank" rel="noopener">${esc(c.texte)}${/instagram\.com/.test(c.lien) ? IGI : ""}</a>` : `<span class="credit">${esc(c.texte)}</span>`).join('<span class="sep"> · </span>');
       return `<section class="proj"><div class="head"><h2>${esc(p.titre)}</h2><span class="meta">${esc((p.date || "").startsWith("9999") ? "" : (p.date || "").slice(0, 4))}</span></div>
       ${credit ? `<p class="by">${credit}</p>` : ""}${p.texte ? `<blockquote class="quote">${esc(p.texte)}</blockquote>` : ""}
       ${vi.map(v => `<div class="banner"><video src="${esc(v.src)}"${v.affiche ? ` poster="${esc(v.affiche)}"` : ""} autoplay muted loop playsinline preload="auto"></video></div>`).join("")}
@@ -208,7 +210,7 @@ if (need) fetch("data/photos.json", {cache: "no-cache"}).then(r => r.json()).the
         $$("button", g).forEach((b, i) => { if (i >= 8) b.hidden = true; });
         const more = document.createElement("button");
         more.className = "more"; more.style.cssText = "background:none;border:0;padding:0;cursor:pointer;font-family:inherit";
-        more.textContent = `VOIR LES ${ph.length} PHOTOS ↓`;
+        more.textContent = `VOIR LES ${ph.length} PHOTOS`;
         more.addEventListener("click", () => { $$("button", g).forEach(b => { b.hidden = false; }); more.remove(); });
         g.after(more);
       }

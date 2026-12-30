@@ -4,7 +4,7 @@
 @font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(../fonts/inter-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(../fonts/inter-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url(../fonts/inter-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{--gap:clamp(48px,6.5vw,80px);--fs:15px;--fl:13px;--ls:1.5px;--bg:#0B0B0C;--ink:#F2EEE8;--mute:#B9B5AE;--dim:#8A867F;--line:#2A2A2D;--card:#18181A;--amber:#E0A458;--imdb:#F5C518;--title:'Bebas Neue',Impact,sans-serif;--max:1240px;--pad:clamp(16px,4vw,40px);color-scheme:dark}
+:root{--gap:clamp(48px,6.5vw,80px);--fs:15px;--fl:13px;--ls:1.5px;--bg:#0B0B0C;--ink:#F2EEE8;--mute:#B9B5AE;--dim:#8A867F;--line:#2A2A2D;--card:#18181A;--amber:#FFB904;--imdb:#FFB904;--title:'Bebas Neue',Impact,sans-serif;--tw:400;--tls:.008em;--k:1;--kn:1;--rec:#E8352C;--max:1240px;--pad:clamp(16px,4vw,40px);color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -187,3 +187,23 @@ section.s{padding:var(--gap) 0 0}
 @media (max-width:599px){.bas{gap:6px}.grid.apres-ba{margin-top:6px}}
 @media (min-width:900px){.pres p{font-size:17px}}
 .proj .by .sep{color:var(--dim)}
+
+/* V2 : police des titres au choix (--title, --tw, --tls, --k). Accroche + nom + « Acteur » : comme la V1 */
+h1,h2,h3,.t,.logo,.sig,.name{text-transform:uppercase;font-weight:var(--tw)}
+.head h2,.contact h2,.pres h2,.vid h3{letter-spacing:var(--tls)}
+.logo{font-size:calc(26px*var(--k))}
+.head h2,.contact h2{font-size:calc(clamp(36px,5vw,52px)*var(--k))}
+.pres h2{font-size:calc(clamp(40px,4.6vw,68px)*var(--k));line-height:1.02}
+.vid h3,.vid.big h3{font-size:calc(26px*var(--k))}
+.sig{font-size:calc(clamp(22px,3vw,42px)*var(--kn))}
+.name{font-size:calc(clamp(52px,8.6vw,132px)*var(--kn))}
+/* SHOWREEL / C.V. / IMDb = largeur de la photo de présentation (5 colonnes sur 12 dès 800 px, toute la largeur en dessous) */
+.btns .btn{flex:1 1 0;min-width:0!important;padding-left:8px;padding-right:8px}
+.btns .btn.i{flex:.7 1 0}
+@media (min-width:800px){.hero .btns{width:41.6667%;align-self:flex-start}}
+@media (min-width:800px) and (max-width:1199px){.btns{gap:6px}.btns .btn{font-size:clamp(10px,1.05vw,12px);letter-spacing:.4px;padding:10px 4px}.btns .rec{width:7px;height:7px}}
+@media (max-width:799px){.hero .btns{width:100%}}
+.rec{width:9px;height:9px;border-radius:50%;background:var(--rec);flex:none}
+.igi{height:1.05em;width:1.05em;vertical-align:-.17em;margin-left:.45em;flex:none}
+.credit .igi,.meta .igi{margin-left:.5em}
+main>*,#contact{overflow-x:clip}

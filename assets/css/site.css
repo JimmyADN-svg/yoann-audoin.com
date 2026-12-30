@@ -214,3 +214,10 @@ main>*,#contact{overflow-x:clip}
  .proj .by .credit{display:inline-block;white-space:nowrap}
  .proj .by .credit::before{content:"·";display:inline-block;width:1.3em;text-align:center;color:var(--dim);letter-spacing:0}
 }
+/* Bas de page : couleurs des réseaux, flèche jaune sur les documents, tout sur une ligne */
+.links .l-ig{color:#E1306C}.links .l-yt{color:#FF0000}.links .l-im{color:var(--imdb)}
+.links .dl{color:var(--amber);margin-left:.3em;letter-spacing:0}
+.links a{white-space:nowrap}
+@media (max-width:599px){.links{flex-wrap:nowrap;justify-content:space-between;gap:0;width:100%;max-width:400px}}
+@media (max-width:389px){.links{letter-spacing:.6px}}
+@media (max-width:349px){.links{font-size:11.5px;letter-spacing:.3px}}

@@ -56,7 +56,7 @@ def propre(stem, *retirer):
     return re.sub(r"^\d{4}-\d{2}(-|$)", "", t)
 
 
-def render(src, rel, nom=None, alt=""):
+def render(src, rel, nom=None, alt="", zoom=None):
     """nom : nom du fichier en ligne (référencement), ex. « yoann-audoin-scar-03 » ; alt : description de la photo pour Google."""
     base = os.path.splitext(rel)[0]
     parts = [slug(p) for p in base.split("/")]
@@ -71,6 +71,11 @@ def render(src, rel, nom=None, alt=""):
     for path, size, q in ((web, WEB, 86), (th, THUMB, 78)):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         c = im.copy()
+        if zoom and path == th:  # _cadrage.txt « x% y% x1.1 » : vignette un peu zoomée (la photo ouverte reste entière)
+            px, py, z = zoom
+            W, H = c.size
+            l, t = (W - W / z) * px / 100, (H - H / z) * py / 100
+            c = c.crop((round(l), round(t), round(l + W / z), round(t + H / z)))
         c.thumbnail((size, size), Image.LANCZOS)
         c.save(path, "JPEG", quality=q, progressive=True)
     w, h = im.size
@@ -164,8 +169,9 @@ def main():
                                       "apres": render(os.path.join(pd, p["apres"]), f"{cat}/{proj}/{p['apres']}", nomp(p['apres']), alt + " (après)")})
                 else:
                     n += 1
-                    it = {"type": "photo", **render(os.path.join(pd, f), f"{cat}/{proj}/{f}", nomp(f), alt)}
-                    if f in cadrage:
+                    zm = re.match(r"([\d.]+)% ([\d.]+)% x([\d.]+)$", cadrage.get(f, "").strip())
+                    it = {"type": "photo", **render(os.path.join(pd, f), f"{cat}/{proj}/{f}", nomp(f), alt, tuple(map(float, zm.groups())) if zm else None)}
+                    if f in cadrage and not zm:
                         it["pos"] = cadrage[f]
                     items.append(it)
             # une vidéo citée dans _ordre.txt prend sa place parmi les photos
